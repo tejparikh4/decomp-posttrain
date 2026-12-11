@@ -205,7 +205,13 @@ def load_decompile_eval_items(
     items: list[EvalItem] = []
 
     for split in splits:
-        ds = load_dataset(repo_id, split=split)
+        # LLM4Binary/decompile-eval stores each split as `<split>/*.arrow`
+        # (from DatasetDict.save_to_disk) without YAML split metadata, so map
+        # each split explicitly via `data_files`.
+        try:
+            ds = load_dataset(repo_id, data_files={split: f"{split}/*.arrow"}, split=split)
+        except Exception:
+            ds = load_dataset(repo_id, split=split)
         added = 0
         for row in ds:
             item = from_decompile_eval_row(row, split=split, normalize_asm=normalize_asm)
