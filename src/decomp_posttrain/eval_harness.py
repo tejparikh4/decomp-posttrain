@@ -190,7 +190,7 @@ def from_exebench_row(
 
 
 def load_decompile_eval_items(
-    splits: Sequence[str] = ("humaneval", "mbpp", "github2025"),
+    splits: Sequence[str] = ("humaneval", "mbpp", "github"),
     languages: Sequence[str] = ("c",),
     opt_levels: Sequence[str] | None = None,
     max_per_split: int | None = None,

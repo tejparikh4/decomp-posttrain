@@ -35,7 +35,7 @@ data:
   # Strictly held-out evaluation benchmarks (NEVER used in SFT, RFT, or GRPO)
   eval:
     decompile_eval_repo: "LLM4Binary/decompile-eval"
-    decompile_eval_splits: ["humaneval", "mbpp", "github2025"]
+    decompile_eval_splits: ["humaneval", "mbpp", "github"]
     exebench_repo: "jordiae/exebench"
     exebench_eval_split: "test_real"
     exebench_eval_samples: 300

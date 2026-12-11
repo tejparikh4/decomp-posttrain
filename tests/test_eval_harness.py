@@ -71,7 +71,7 @@ class TestEvalHarness(unittest.TestCase):
 
         item = from_decompile_eval_row(
             {"index": 1, "func_name": "f", "func": ref, "opt": "O0", "language": "c", "asm": "ret"},
-            split="github2025",
+            split="github",
         )
         with tempfile.TemporaryDirectory() as tmpdir:
             fp_path = Path(tmpdir) / "eval_fingerprints.json"
@@ -105,7 +105,7 @@ class TestEvalHarness(unittest.TestCase):
                 "asm": "mov %edi, %eax\nneg %eax\nret",
                 "ghidra_pseudo": "int FUN_2(int p) { return -p; }",
             },
-            split="github2025",
+            split="github",
         )
 
         completions = [
@@ -124,11 +124,11 @@ class TestEvalHarness(unittest.TestCase):
         self.assertEqual(report["overall"]["n_with_tests"], 1)
         self.assertEqual(report["overall"]["compilable_pct"], 100.0)
         self.assertEqual(report["overall"]["executable_pct"], 100.0)
-        self.assertIsNone(report["by_benchmark"]["github2025"]["executable_pct"])
+        self.assertIsNone(report["by_benchmark"]["github"]["executable_pct"])
 
         md = render_markdown_table(report)
         self.assertIn("| `humaneval` | `O2` |", md)
-        self.assertIn("| `github2025` | `O3` |", md)
+        self.assertIn("| `github` | `O3` |", md)
         self.assertIn("N/A", md)
 
         with tempfile.TemporaryDirectory() as tmpdir:
