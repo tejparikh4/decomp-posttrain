@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decomp-posttrain"
+version = "0.1.0"
+description = "Post-training Qwen3-8B with SFT + GRPO (RLVR) for hybrid x86-64 assembly & Ghidra decompilation."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+data = [
+    "datasets>=3.0",
+    "huggingface-hub>=0.26",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

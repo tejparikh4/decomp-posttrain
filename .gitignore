@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Data, models & training artifacts (keep repo light; store heavy artifacts on Drive / HF)
+data/
+outputs/
+checkpoints/
+artifacts/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Experiment tracking & notebooks
+wandb/
+.ipynb_checkpoints/
+
+# OS & editor
+.DS_Store
+.env

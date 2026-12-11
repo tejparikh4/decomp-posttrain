@@ -1,0 +1,90 @@
+# Single source of truth for decomp-posttrain experiments.
+# Edit these knobs to steer model size, input dropout, SFT, and GRPO.
+
+project:
+  name: "decomp-posttrain"
+  seed: 42
+  drive_root: "/content/drive/MyDrive/decomp-posttrain"
+
+model:
+  # Switch to "Qwen/Qwen3-4B" for fast pipeline smoke-tests, then "Qwen/Qwen3-8B" for full runs.
+  base_model: "Qwen/Qwen3-8B"
+  max_seq_length: 4096
+  lora_rank: 32
+  lora_alpha: 32
+  lora_target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+prompting:
+  # Multi-mode input dropout ratios (must sum to 1.0)
+  input_dropout:
+    hybrid: 0.50       # Normalized x86-64 ASM + Ghidra pseudo-C
+    ghidra_only: 0.30  # Ghidra pseudo-C only
+    asm_only: 0.20     # Normalized x86-64 ASM only
+  reasoning:
+    enable_thinking_in_grpo: true
+    max_think_tokens: 512
+
+data:
+  # Strictly held-out evaluation benchmarks (NEVER used in SFT, RFT, or GRPO)
+  eval:
+    decompile_eval_repo: "LLM4Binary/decompile-eval"
+    decompile_eval_splits: ["humaneval", "mbpp", "github2025"]
+    exebench_repo: "jordiae/exebench"
+    exebench_eval_split: "test_real"
+    exebench_eval_samples: 300
+
+  # Training sources (deduplicated against eval before use)
+  train:
+    ghidra_sft_repo: "LLM4Binary/decompile-ghidra-100k"
+    asm_sft_repo: "LLM4Binary/decompile-bench"
+    exebench_rl_splits: ["train_real_compilable", "train_synth_compilable"]
+    sft_max_samples: 60000
+    rft_think_coldstart_samples: 3000
+    grpo_curated_prompts: 4000
+    min_asm_lines: 8
+    max_asm_lines: 350
+
+sft:
+  load_in_4bit: true
+  learning_rate: 2.0e-4
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  warmup_ratio: 0.05
+  lr_scheduler_type: "cosine"
+  save_steps: 250
+
+grpo:
+  # Unsloth + TRL + vLLM settings tuned for a single Colab A100 (40GB/80GB)
+  load_in_4bit: false
+  use_vllm: true
+  vllm_gpu_memory_utilization: 0.45
+  learning_rate: 5.0e-6
+  num_generations: 6
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 4
+  max_prompt_length: 1536
+  max_completion_length: 1024
+  max_steps: 600
+  save_steps: 50
+  # Filter ExeBench RL prompts to the "Goldilocks" pass-rate band
+  difficulty_filter:
+    min_pass_rate: 0.10
+    max_pass_rate: 0.80
+
+rewards:
+  # Composite verifiable reward weights (sum of max positive components)
+  format_valid: 0.15        # Clean <think>...</think> + single ```c ... ``` block
+  compiles: 0.30            # gcc compiles with -Wall without errors
+  passes_tests: 1.00        # Passes 100% of ExeBench I/O tests (partial credit proportional)
+  readability_bonus: 0.25   # Penalizes Ghidra leftovers (uVar, param_1, goto soup, raw offsets)
+  compile_timeout_sec: 5
+  exec_timeout_sec: 3
+  exec_mem_limit_mb: 256
